@@ -33,7 +33,8 @@ models:
   #- openrouter/deepseek/deepseek-v3.2
 
   # MiniMax (legacy models remain available through an explicit --model)
-  - openrouter/minimax/minimax-m3.1-flash:free
+  - openrouter/minimax/minimax-m4
+  - openrouter/minimax/minimax-m3.1-flash
   - openrouter/minimax/minimax-m3
 
   # Qwen

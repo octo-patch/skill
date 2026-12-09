@@ -107,21 +107,25 @@ class CustomModelDefinitionTests(unittest.TestCase):
 
 
 class MiniMaxBoundaryTests(unittest.TestCase):
-    def test_registry_lists_only_current_minimax_models_flash_first(self) -> None:
+    def test_registry_lists_current_minimax_models(self) -> None:
         models = yaml.safe_load((ROOT / ".github/benchmark-models.yml").read_text())["models"]
         self.assertEqual(len(models), len(set(models)))
         self.assertEqual(
             [model for model in models if model.startswith("openrouter/minimax/")],
-            ["openrouter/minimax/minimax-m3.1-flash:free", "openrouter/minimax/minimax-m3"],
+            [
+                "openrouter/minimax/minimax-m4",
+                "openrouter/minimax/minimax-m3.1-flash",
+                "openrouter/minimax/minimax-m3",
+            ],
         )
 
-    def test_flash_metadata_and_regional_costs_in_serialized_agent_config(self) -> None:
+    def test_minimax_metadata_and_regional_costs_in_serialized_agent_config(self) -> None:
         for endpoint in (
             "https://api.minimax.io/v1",
             "https://api.minimax.cn/v1/",
             "https://api.minimaxi.com/v1/",
         ):
-            for model_id in ("MiniMax-M3.1-Flash", "MiniMax-M3"):
+            for model_id in ("MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3"):
                 with self.subTest(endpoint=endpoint, model=model_id), TemporaryDirectory() as tmp:
                     root = Path(tmp)
                     completed = subprocess.CompletedProcess([], 0, "", "")
@@ -146,6 +150,12 @@ class MiniMaxBoundaryTests(unittest.TestCase):
                     self.assertEqual(model["contextWindow"], 1_000_000)
                     self.assertEqual(model["input"], ["text", "image", "video"])
                     self.assertTrue(model["reasoning"])
+                    if model_id == "MiniMax-M4":
+                        self.assertEqual(model["maxTokens"], 262_144)
+                        if endpoint == "https://api.minimax.io/v1":
+                            self.assertEqual(model["cost"], {
+                                "input": 0.8, "output": 3.1, "cacheRead": 0.05,
+                            })
                     if model_id == "MiniMax-M3.1-Flash":
                         self.assertEqual(model["maxTokens"], 524_288)
                         if endpoint == "https://api.minimax.io/v1":
@@ -157,6 +167,8 @@ class MiniMaxBoundaryTests(unittest.TestCase):
 
     def test_gateway_and_explicit_legacy_ids_reach_agent_unchanged(self) -> None:
         for model_id in (
+            "openrouter/minimax/minimax-m4",
+            "openrouter/minimax/minimax-m3.1-flash",
             "openrouter/minimax/minimax-m3.1-flash:free",
             "openrouter/minimax/minimax-m3",
             "openrouter/minimax/minimax-m2.7",
@@ -233,6 +245,7 @@ class MiniMaxBoundaryTests(unittest.TestCase):
 
     def test_unknown_custom_model_and_endpoint_keep_generic_metadata(self) -> None:
         for model_id, endpoint in (
+            ("MiniMax-M4", "https://example.com/v1"),
             ("my-saved-model", "https://api.minimax.io/v1"),
             ("MiniMax-M3.1-Flash", "https://example.com/v1"),
             ("MiniMax-M3.1-Flash", "https://api.minimax.io.example.com/v1"),

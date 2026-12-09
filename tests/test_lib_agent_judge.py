@@ -101,6 +101,7 @@ class KiloJudgeTests(unittest.TestCase):
 class MiniMaxJudgeTests(unittest.TestCase):
     def test_openrouter_serializes_current_and_explicit_legacy_models(self) -> None:
         for model in (
+            "minimax/minimax-m4", "minimax/minimax-m3.1-flash",
             "minimax/minimax-m3.1-flash:free", "minimax/minimax-m3",
             "minimax/minimax-m2.7", "minimax/minimax-m2.5", "minimax/minimax-m2.1",
         ):

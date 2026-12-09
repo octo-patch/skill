@@ -43,6 +43,17 @@ _MINIMAX_OPENAI_BASE_URLS = {
 }
 
 _MINIMAX_MODEL_METADATA: dict[str, dict[str, Any]] = {
+    "MiniMax-M4": {
+        "reasoning": True,
+        "input": ["text", "image", "video"],
+        "contextWindow": 1_000_000,
+        "maxTokens": 262_144,
+        "cost": {
+            "input": 0.8,
+            "output": 3.1,
+            "cacheRead": 0.05,
+        },
+    },
     "MiniMax-M3.1-Flash": {
         "reasoning": True,
         "input": ["text", "image", "video"],
@@ -95,7 +106,7 @@ def _custom_model_definition(model_id: str, base_url: str) -> dict[str, Any]:
         if metadata:
             definition.update(metadata)
             if (
-                model_id in ("MiniMax-M3.1-Flash", "MiniMax-M3")
+                model_id in ("MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3")
                 and base_url.rstrip("/") != "https://api.minimax.io/v1"
             ):
                 # International USD prices do not describe regional billing.
